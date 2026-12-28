@@ -298,6 +298,15 @@ export function download(filename, rows, headers, delimiter) {
   }
   const content = stringify(rows, headers, delimiter, true);
   const fname = filename && String(filename).trim().length > 0 ? String(filename).trim() : 'export.csv';
+  if (typeof window !== 'undefined' && window.ipc && typeof window.ipc.postMessage === 'function') {
+    window.ipc.postMessage(JSON.stringify({
+      aion_download: true,
+      name: fname,
+      mime: 'text/csv;charset=utf-8;',
+      text: content,
+    }));
+    return true;
+  }
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
